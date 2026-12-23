@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D3324" />
+  <meta name="description" content="Plantão do Almoxarifado, by NexTechnologic — jogo rápido de 2 minutos no almoxarifado industrial brasileiro." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Plantão do Almoxarifado — by NexTechnologic</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Fundo em camadas do galpão industrial -->
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-image"></div>
+      <div class="bg-light-beams"></div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <!-- Camada de partículas / efeitos leves 60fps -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- ==================== TELA INICIAL ==================== -->
+    <main id="screen-home" class="screen screen-home active">
+      <header class="home-topbar">
+        <div class="brand-chip">
+          <span class="brand-dot"></span>
+          <span>NexTechnologic</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-home-status" class="status-pill" type="button" title="Modo Offline">
+            <span class="status-dot"></span>
+            <span id="status-text">Offline OK</span>
+          </button>
+          <button id="btn-settings-home" class="icon-btn" type="button" aria-label="Configurações">
+            <span aria-hidden="true">⚙️</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="home-hero">
+        <div class="title-block">
+          <h1 class="game-title">
+            <span class="title-top">PLANTÃO DO</span>
+            <span class="title-main">ALMOXARIFADO</span>
+          </h1>
+          <p class="game-byline">by <strong>NexTechnologic</strong></p>
+        </div>
+
+        <div class="home-stats-strip">
+          <div class="mini-stat">
+            <span class="mini-stat-label">RECORDE</span>
+            <span id="home-best-score" class="mini-stat-val">0</span>
+          </div>
+          <div class="mini-stat-sep"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">SALA</span>
+            <span id="home-room-code" class="mini-stat-val mono">TURNO-A</span>
+          </div>
+          <div class="mini-stat-sep"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">TURNO</span>
+            <span class="mini-stat-val">2:00</span>
+          </div>
+        </div>
+
+        <div class="home-cta-group">
+          <button id="btn-play" class="btn-gold btn-xl" type="button">
+            <span class="btn-icon">▶</span>
+            <span>JOGAR</span>
+          </button>
+          <button id="btn-open-ranking" class="btn-graphite btn-lg" type="button">
+            <span class="btn-icon">🏆</span>
+            <span>RANKING</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Vitrine viva dos 8 personagens na base do galpão -->
+      <section class="home-crew-wrap" aria-label="Equipe do Almoxarifado">
+        <div id="home-crew-stage" class="home-crew-stage"></div>
+        <div class="home-counter-ledge"></div>
+      </section>
+    </main>
+
+    <!-- ==================== TELA DA PARTIDA ==================== -->
+    <main id="screen-game" class="screen screen-game" aria-live="polite">
+      <!-- HUD limpo: números grandes, quase zero texto -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <div class="hud-timer-box" id="hud-timer-box">
+            <span class="hud-ico">⏱</span>
+            <span id="hud-time" class="hud-big-num mono">2:00</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-score-box">
+            <span class="hud-ico gold">★</span>
+            <span id="hud-score" class="hud-big-num mono">0</span>
+          </div>
+          <div id="hud-combo" class="hud-combo" aria-hidden="true">×1</div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-shift-badge" class="hud-shift-badge" title="Ritmo do plantão">1/4</div>
+          <button id="btn-settings-game" class="icon-btn icon-btn-sm" type="button" aria-label="Configurações">
+            <span aria-hidden="true">⚙️</span>
+          </button>
+        </div>
+
+        <!-- Barra fina de progresso do tempo -->
+        <div class="hud-time-track">
+          <div id="hud-time-bar" class="hud-time-fill"></div>
+        </div>
+      </header>
+
+      <!-- Zona do Balcão com Encarregados animados -->
+      <section class="counter-zone">
+        <div id="counter-actors" class="counter-actors"></div>
+        <div class="steel-counter">
+          <div class="steel-counter-stripe"></div>
+          <div id="held-tray" class="held-tray hidden" aria-live="polite">
+            <div id="held-tray-icon" class="held-tray-icon"></div>
+            <div class="held-tray-info">
+              <span id="held-tray-code" class="held-tray-code mono"></span>
+            </div>
+            <button id="btn-cancel-held" class="held-cancel" type="button" aria-label="Devolver item">✕</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Zona de Prateleiras / Desafios interativos -->
+      <section class="play-deck">
+        <!-- Desafio 1: CORRERIA (Prateleiras) -->
+        <div id="mode-rush" class="challenge-panel active">
+          <div id="shelves-grid" class="shelves-grid"></div>
+        </div>
+
+        <!-- Desafio 2: CAÇA AO PATRIMÔNIO -->
+        <div id="mode-patrimony" class="challenge-panel">
+          <div class="patrimony-stage">
+            <div class="mode-chip chip-gold">🔎 PATRIMÔNIO</div>
+            <div class="plate-blur-card">
+              <div class="plate-screws"><span></span><span></span></div>
+              <div id="patrimony-target-plate" class="plate-target-num mono">ALM-0000</div>
+              <div class="plate-scratch-overlay"></div>
+              <div class="plate-screws bottom"><span></span><span></span></div>
+            </div>
+            <div id="patrimony-options" class="patrimony-options"></div>
+          </div>
+        </div>
+
+        <!-- Desafio 3: QUIZ DO INSPETOR DIEGO -->
+        <div id="mode-inspector" class="challenge-panel">
+          <div class="inspector-stage">
+            <div class="mode-chip chip-emerald">★ 2× DIEGO</div>
+            <div class="inspector-card">
+              <div id="inspector-sling-view" class="inspector-sling-view"></div>
+              <div id="inspector-stamp-overlay" class="inspector-stamp-overlay"></div>
+            </div>
+            <div class="inspector-actions">
+              <button id="btn-sling-approve" class="btn-decision btn-approve" type="button">
+                <span class="dec-ico">★</span>
+                <span>LIBERAR</span>
+              </button>
+              <button id="btn-sling-quarantine" class="btn-decision btn-quarantine" type="button">
+                <span class="dec-ico">⚠</span>
+                <span>QUARENTENA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TELA DE FIM DE PARTIDA ==================== -->
+    <main id="screen-end" class="screen screen-end">
+      <div class="end-card">
+        <div id="end-seal-slot" class="end-seal-slot"></div>
+        <div id="end-grade-badge" class="end-grade-badge">⭐</div>
+        <h2 id="end-grade-title" class="end-grade-title">Estrela de Excelência</h2>
+        <div id="end-record-pill" class="end-record-pill hidden">NOVO RECORDE!</div>
+
+        <div class="end-score-big mono" id="end-score">0</div>
+        <div class="end-metrics-row">
+          <div class="end-metric">
+            <span class="m-lbl">RECORDE</span>
+            <span class="m-val mono" id="end-best">0</span>
+          </div>
+          <div class="end-metric">
+            <span class="m-lbl">ENTREGAS</span>
+            <span class="m-val mono" id="end-delivered">0</span>
+          </div>
+          <div class="end-metric">
+            <span class="m-lbl">COMBO</span>
+            <span class="m-val mono" id="end-max-combo">×1</span>
+          </div>
+          <div class="end-metric">
+            <span class="m-lbl">CINTAS</span>
+            <span class="m-val mono" id="end-slings">0/0</span>
+          </div>
+        </div>
+
+        <div class="end-crew-reaction" id="end-crew-reaction"></div>
+
+        <div class="end-actions">
+          <button id="btn-play-again" class="btn-gold btn-lg" type="button">
+            <span>↻</span>
+            <span>JOGAR</span>
+          </button>
+          <button id="btn-end-ranking" class="btn-graphite btn-lg" type="button">
+            <span>🏆</span>
+            <span>RANKING</span>
+          </button>
+          <button id="btn-end-home" class="btn-ghost" type="button">Início</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== MODAL: RANKING DA EQUIPE ==================== -->
+    <div id="modal-ranking" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <div class="modal-backdrop" data-close="modal-ranking"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="ranking-title">🏆 Ranking da Semana</h3>
+          <button class="icon-btn icon-btn-sm" type="button" data-close="modal-ranking" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="room-controls">
+          <label class="field">
+            <span>Seu nome</span>
+            <input id="input-rank-name" type="text" maxlength="18" placeholder="Ex.: João" />
+          </label>
+          <label class="field">
+            <span>Código da sala</span>
+            <input id="input-rank-room" class="mono uppercase" type="text" maxlength="12" placeholder="TURNO-A" />
+          </label>
+        </div>
+
+        <div class="ranking-meta">
+          <span id="ranking-week-label" class="chip-mini">Semana atual</span>
+          <span id="ranking-sync-label" class="chip-mini">Local / Offline</span>
+        </div>
+
+        <div id="ranking-list" class="ranking-list"></div>
+
+        <div class="share-box">
+          <button id="btn-copy-room" class="btn-graphite btn-sm" type="button">📋 Copiar placar</button>
+          <button id="btn-toggle-import" class="btn-graphite btn-sm" type="button">📥 Colar da equipe</button>
+        </div>
+        <div id="import-panel" class="import-panel hidden">
+          <textarea id="input-import-code" rows="2" placeholder="Cole aqui o código PLT1:... enviado pela equipe"></textarea>
+          <button id="btn-do-import" class="btn-gold btn-sm" type="button">Mesclar placar</button>
+        </div>
+        <div id="ranking-toast" class="ranking-toast"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIGURAÇÕES (⚙️) ==================== -->
+    <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-backdrop" data-close="modal-settings"></div>
+      <div class="modal-sheet modal-sheet-sm">
+        <div class="modal-header">
+          <h3 id="settings-title">⚙️ Configurações</h3>
+          <button class="icon-btn icon-btn-sm" type="button" data-close="modal-settings" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="settings-list">
+          <button id="btn-toggle-mute" class="setting-row" type="button">
+            <span>🔊 Efeitos sonoros</span>
+            <span id="mute-pill" class="toggle-pill on">LIGADO</span>
+          </button>
+
+          <label class="field">
+            <span>Nome no placar</span>
+            <input id="input-set-name" type="text" maxlength="18" placeholder="Almoxarife" />
+          </label>
+
+          <label class="field">
+            <span>Código da sala</span>
+            <input id="input-set-room" class="mono uppercase" type="text" maxlength="12" placeholder="TURNO-A" />
+          </label>
+
+          <div class="settings-info">
+            <span id="settings-offline-info">✅ Pronto para jogar offline</span>
+          </div>
+
+          <div id="settings-ingame-actions" class="settings-actions hidden">
+            <button id="btn-restart-match" class="btn-gold btn-sm" type="button">↻ Reiniciar partida</button>
+            <button id="btn-quit-match" class="btn-graphite btn-sm" type="button">Sair pro início</button>
+          </div>
+
+          <button id="btn-settings-save" class="btn-gold btn-md" type="button">Continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback flutuante (pontos / tempo perdido) -->
+    <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/characters.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
